@@ -6,11 +6,15 @@ interface fetchMoviesProps {
   query: string;
 }
 
+// 1. Додаємо total_pages в інтерфейс відповіді бекенда
 interface MovieHTTPResponse {
   results: Movie[];
+  total_pages: number;
 }
 
-export default async function fetchMovies(props: fetchMoviesProps) {
+export default async function fetchMovies(
+  props: fetchMoviesProps,
+): Promise<MovieHTTPResponse> {
   const { data } = await axios.get<MovieHTTPResponse>(
     "https://api.themoviedb.org/3/search/movie",
     {
@@ -24,5 +28,6 @@ export default async function fetchMovies(props: fetchMoviesProps) {
     },
   );
 
-  return data.results;
+  // 2. Повертаємо ВСЮ data, щоб компонент App знав, скільки всього сторінок існує
+  return data;
 }
