@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react"; // 1. Додали useEffect в імпорт
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query"; // Додав keepPreviousData
 import ReactPaginateModule from "react-paginate";
 import type { ReactPaginateProps } from "react-paginate";
 import type { ComponentType } from "react";
@@ -27,10 +27,11 @@ function App() {
   const [page, setPage] = useState<number>(1);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, isPlaceholderData } = useQuery({
     queryKey: ["movies", query, page],
     queryFn: () => fetchMovies({ query: query.trim(), page }),
     enabled: query !== "",
+    placeholderData: keepPreviousData, //  додав обов'язкове поле для безшовної пагінації
   });
 
   const handleSubmit = (input: string) => {
@@ -54,7 +55,6 @@ function App() {
   const movies = data?.results || [];
   const totalPages = data?.total_pages || 0;
 
-  // ОСЬ ЦЕЙ ШМАТОК КОДУ МИ ЗМІНИЛИ (загорнули в useEffect)
   useEffect(() => {
     if (isError && error) {
       toast.error((error as Error).message, { id: "error" });
@@ -72,7 +72,8 @@ function App() {
       <Toaster />
       <SearchBar onSubmit={handleSubmit} />
 
-      {isLoading && <Loader />}
+      {/* Показуємо лоадер тільки під час першого завантаження. Під час зміни сторінок блимання не буде завдяки placeholderData */}
+      {isLoading && !isPlaceholderData && <Loader />}
       {isError && <ErrorMessage />}
 
       {movies.length > 0 && (

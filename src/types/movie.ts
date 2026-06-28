@@ -8,7 +8,7 @@ export interface Movie {
   vote_average: number;
 }
 
-export interface MovieHTTPResponse {
-  results: Movie[];
-  total_pages: number;
-}
+// export interface MovieHTTPResponse {
+//   results: Movie[];
+//   total_pages: number;
+// }

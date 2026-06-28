@@ -7,7 +7,8 @@ interface fetchMoviesProps {
 }
 
 // 1. Додаємо total_pages в інтерфейс відповіді бекенда
-interface MovieHTTPResponse {
+
+export interface MovieHTTPResponse {
   results: Movie[];
   total_pages: number;
 }
